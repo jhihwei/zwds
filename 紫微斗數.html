@@ -122,39 +122,45 @@
                         <div class="flex flex-row gap-4 flex-grow h-full min-h-0">
                             
                             <div class="w-[55%] flex flex-col justify-between gap-2 h-full pr-2 border-r border-gray-300 py-1">
-                                <div class="flex items-center h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded">
-                                    <input type="number" id="inp-year" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-gray-800 border-none outline-none bg-transparent p-0" value="72">
+                                <input type="hidden" id="inp-year" value="72">
+                                <input type="hidden" id="inp-month" value="9">
+                                <input type="hidden" id="inp-day" value="21">
+                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('year')">
+                                    <div id="display-year" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-gray-800">72</div>
                                     <span class="text-red-600 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">年</span>
-                                </div>
-                                <div class="flex items-center h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded">
-                                    <input type="number" id="inp-month" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-blue-800 border-none outline-none bg-transparent p-0" value="9">
+                                </button>
+                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('month')">
+                                    <div id="display-month" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-blue-800">9</div>
                                     <span class="text-blue-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">月</span>
-                                </div>
-                                <div class="flex items-center h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded">
-                                    <input type="number" id="inp-day" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-purple-800 border-none outline-none bg-transparent p-0" value="21">
+                                </button>
+                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('day')">
+                                    <div id="display-day" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-purple-800">21</div>
                                     <span class="text-purple-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">日</span>
-                                </div>
+                                </button>
                                 <div class="flex items-center h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded">
-                                    <input type="number" id="inp-hour-num" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-red-800 border-none outline-none bg-transparent p-0" value="0">
+                                    <input type="number" id="inp-hour-num" data-pad-direct="true" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-red-800 border-none outline-none bg-transparent p-0" value="0">
                                     <span class="text-red-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">時</span>
                                 </div>
                             </div>
 
-                            <div class="w-[45%] grid grid-cols-3 gap-2 content-center pl-2 h-full max-h-[400px]">
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(7)">7</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(8)">8</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(9)">9</button>
-                                
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(4)">4</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(5)">5</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(6)">6</button>
-                                
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(1)">1</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(2)">2</button>
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(3)">3</button>
-                                
-                                <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(0)">0</button>
-                                <button class="win-btn font-bold text-2xl text-red-600 col-span-2 h-full w-full" onclick="app.clearPad()">清除</button>
+                            <div class="w-[45%] flex flex-col gap-2 content-center pl-2 h-full max-h-[400px]">
+                                <div id="pad-display" class="w-full text-right text-4xl font-mono border-2 border-gray-400 px-3 py-2 bg-white rounded shadow-inner h-16 flex items-center justify-end">0</div>
+                                <div class="grid grid-cols-3 gap-2 flex-grow">
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(7)">7</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(8)">8</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(9)">9</button>
+                                    
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(4)">4</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(5)">5</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(6)">6</button>
+                                    
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(1)">1</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(2)">2</button>
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(3)">3</button>
+                                    
+                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(0)">0</button>
+                                    <button class="win-btn font-bold text-2xl text-red-600 col-span-2 h-full w-full" onclick="app.clearPad()">清除</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -275,7 +281,7 @@
 
         // === 應用邏輯 ===
         const app = {
-            data: [], currentTab: 'input', lastFocusedInput: null,
+            data: [], currentTab: 'input', lastFocusedInput: null, padBuffer: "",
             hourLabels: ["早子 (00-01)", "丑 (01-03)", "寅 (03-05)", "卯 (05-07)", "辰 (07-09)", "巳 (09-11)", "午 (11-13)", "未 (13-15)", "申 (15-17)", "酉 (17-19)", "戌 (19-21)", "亥 (21-23)", "夜子 (23-00)"],
             fontConfig: { major: 40, minor: 24, mini: 16, num: 20 },
 
@@ -313,6 +319,29 @@
                 document.querySelectorAll('.hour-option').forEach(div => div.classList.remove('selected', 'bg-blue-200', 'border-blue-500', 'text-blue-900'));
                 const target = document.getElementById(`hour-div-${idx}`);
                 if(target) target.classList.add('selected', 'bg-blue-200', 'border-blue-500', 'text-blue-900');
+            },
+
+            updateFieldDisplay: function(field, value) {
+                const display = document.getElementById(`display-${field}`);
+                if (display) display.textContent = (value !== undefined && value !== null && value !== "") ? value : "--";
+            },
+
+            updatePadDisplay: function() {
+                const padEl = document.getElementById('pad-display');
+                if (padEl) padEl.textContent = this.padBuffer && this.padBuffer.length ? this.padBuffer : '0';
+            },
+
+            commitPad: function(field) {
+                if (!this.padBuffer.length) return;
+                const input = document.getElementById(`inp-${field}`);
+                if (!input) return;
+                const value = parseInt(this.padBuffer, 10);
+                if (isNaN(value)) { this.padBuffer = ""; this.updatePadDisplay(); return; }
+                input.value = value;
+                this.updateFieldDisplay(field, value);
+                this.padBuffer = "";
+                this.updatePadDisplay();
+                this.autoSave();
             },
 
             updateFontSize: function(type, val) { this.fontConfig[type] = val; document.documentElement.style.setProperty(`--fs-${type}`, val + 'px'); },
@@ -353,10 +382,15 @@
                 this.data.forEach(d => { if(parseInt(d.id)>maxId) maxId=parseInt(d.id); });
                 document.getElementById('inp-id').value = String(maxId + 1).padStart(6, '0');
                 document.getElementById('inp-name').value = "";
-                document.getElementById('inp-year').value = 72; document.getElementById('inp-month').value = 9; document.getElementById('inp-day').value = 21; document.getElementById('inp-hour-num').value = 0;
+                document.getElementById('inp-year').value = 72; this.updateFieldDisplay('year', 72);
+                document.getElementById('inp-month').value = 9; this.updateFieldDisplay('month', 9);
+                document.getElementById('inp-day').value = 21; this.updateFieldDisplay('day', 21);
+                document.getElementById('inp-hour-num').value = 0;
                 document.querySelector('input[name="calType"][value="lunar"]').checked = true;
                 document.querySelector('input[name="gender"][value="F"]').checked = true;
                 document.getElementById('inp-leap').checked = false;
+                this.padBuffer = "";
+                this.updatePadDisplay();
                 this.highlightHour(0);
             },
 
@@ -375,8 +409,25 @@
                 localStorage.setItem('zwds_data', JSON.stringify(this.data));
             },
             
-            pad: function(n) { if (this.lastFocusedInput && this.lastFocusedInput.type === "number") { this.lastFocusedInput.value = String(this.lastFocusedInput.value) + n; this.autoSave(); } },
-            clearPad: function() { if (this.lastFocusedInput) { this.lastFocusedInput.value = ""; this.autoSave(); } },
+            pad: function(n) {
+                if (this.lastFocusedInput && this.lastFocusedInput.dataset && this.lastFocusedInput.dataset.padDirect === "true") {
+                    this.lastFocusedInput.value = String(this.lastFocusedInput.value || "") + n;
+                    this.autoSave();
+                    return;
+                }
+                if (this.padBuffer.length >= 6) return;
+                this.padBuffer += String(n);
+                this.updatePadDisplay();
+            },
+            clearPad: function() {
+                if (this.lastFocusedInput && this.lastFocusedInput.dataset && this.lastFocusedInput.dataset.padDirect === "true") {
+                    this.lastFocusedInput.value = "";
+                    this.autoSave();
+                    return;
+                }
+                this.padBuffer = "";
+                this.updatePadDisplay();
+            },
 
             renderTable: function() {
                 const tbody = document.getElementById('record-tbody'); tbody.innerHTML = "";
@@ -388,9 +439,14 @@
             },
             loadRecord: function(d) {
                 document.getElementById('inp-id').value = d.id; document.getElementById('inp-name').value = d.name;
-                document.getElementById('inp-year').value = d.year; document.getElementById('inp-month').value = d.month; document.getElementById('inp-day').value = d.day; document.getElementById('inp-hour-num').value = d.hour;
+                document.getElementById('inp-year').value = d.year; this.updateFieldDisplay('year', d.year);
+                document.getElementById('inp-month').value = d.month; this.updateFieldDisplay('month', d.month);
+                document.getElementById('inp-day').value = d.day; this.updateFieldDisplay('day', d.day);
+                document.getElementById('inp-hour-num').value = d.hour;
                 document.querySelector(`input[name="calType"][value="${d.calType}"]`).checked = true; document.querySelector(`input[name="gender"][value="${d.gender}"]`).checked = true; document.getElementById('inp-leap').checked = d.isLeap;
                 let hIdx = (d.hour===23)?12:(Math.floor((d.hour+1)/2)); this.highlightHour(hIdx);
+                this.padBuffer = "";
+                this.updatePadDisplay();
             },
             deleteSelected: function() { const id = document.getElementById('inp-id').value; if(!confirm("刪除 ("+id+") ?")) return; this.data = this.data.filter(d => d.id !== id); localStorage.setItem('zwds_data', JSON.stringify(this.data)); this.resetForm(); this.renderTable(); },
 
