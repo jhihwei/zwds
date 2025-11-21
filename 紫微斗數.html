@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>紫微斗數 - 生日管理系統 (RWD完美版)</title>
+    <title>紫微斗數 - 生日管理系統 (交互優化版)</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js"></script>
@@ -22,14 +22,14 @@
         body { 
             font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif; 
             background-color: #e0e0e0; 
-            overflow: hidden; /* 鎖定視窗，內部捲動 */
+            overflow: hidden; 
             height: 100vh; 
             display: flex; 
             flex-direction: column; 
             user-select: none; 
         }
         
-        /* Windows 風格元件 */
+        /* Windows 復古風格邊框 */
         .win-border-out { border: 2px solid; border-color: #f0f0f0 #404040 #404040 #f0f0f0; }
         .win-border-in { border: 2px solid; border-color: #404040 #f0f0f0 #f0f0f0 #404040; }
         
@@ -40,14 +40,56 @@
         }
         .win-btn:active { border-color: #404040 #fff #fff #404040; background: #ccc; transform: translateY(1px); }
 
-        /* Tab 樣式 */
-        .tab-btn {
-            padding: 8px 24px; margin-right: 4px; border: 1px solid #888; border-bottom: none;
-            border-radius: 6px 6px 0 0; background-color: #d4d0c8; color: #444; font-size: 18px;
-            cursor: pointer; position: relative; top: 1px; flex: 1; display: flex; justify-content: center; align-items: center; text-align: center;
+        /* 欄位選擇行特效 */
+        .input-row {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            padding: 4px;
+            border-radius: 4px;
+            background: #dcdcdc;
         }
-        .tab-btn.active { background-color: #ebe9d8; font-weight: bold; color: #000; border-bottom: 1px solid #ebe9d8; z-index: 10; }
-        
+        .input-row:active {
+            background: #ccc; /* 點擊時的按壓感 */
+        }
+        .input-row.active {
+            background: #fff;
+            border-color: #2563eb;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.2);
+        }
+        .input-row.active .unit-label {
+            background-color: #2563eb;
+            color: white;
+            border-color: #1e40af;
+        }
+        .input-row.active .display-screen {
+            border-color: #2563eb;
+            background-color: #f0f9ff;
+            color: #000;
+        }
+
+        /* 顯示螢幕風格 */
+        .display-screen {
+            background-color: #222;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            border: 2px solid #808080;
+            border-radius: 4px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+        }
+
+        /* 單位標籤按鈕 */
+        .unit-label {
+            background: #d4d0c8;
+            border: 2px solid #808080;
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: #444;
+            transition: all 0.2s;
+            font-size: 1.5rem;
+        }
+
         /* 表格樣式 */
         .data-table th { background-color: #d4d0c8; border: 1px solid #808080; padding: 8px; text-align: left; font-size: 16px; position: sticky; top: 0;}
         .data-table td { border: 1px solid #d0d0d0; padding: 6px; background: white; cursor: pointer; font-size: 16px;}
@@ -76,134 +118,171 @@
         .sihua-mark { font-size: 0.6em; border-radius: 2px; color: white; padding: 1px 0; margin-top: 2px; width: 1.2em; text-align: center; font-weight: normal; }
         .mark-lu, .mark-quan, .mark-ke { background-color: #d93025; } .mark-ji { background-color: #1a237e; }
 
-        /* 輸入框優化 */
-        input:focus { background-color: #fffbe6; outline: 3px solid #2563eb; z-index: 10; }
-        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        /* 時辰選擇樣式優化 */
+        .hour-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 預設3列 */
+            gap: 4px;
+            height: 100%;
+            overflow: hidden;
+        }
+        .hour-option {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background-color: #fff; border: 1px solid #aaa; cursor: pointer;
+            transition: all 0.1s; text-align: center;
+            border-radius: 4px;
+        }
+        .hour-option:hover { background-color: #e0f2fe; }
+        .hour-option.selected { 
+            background-color: #2563eb; color: white; border-color: #1e40af; 
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .hour-name { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+        .hour-time { font-size: 0.8rem; font-weight: normal; opacity: 0.8; }
 
-        .hour-option.selected { background-color: #bfdbfe; border-color: #2563eb; color: #1e3a8a; font-weight: 900; border-width: 2px;}
-        
+        @media (min-width: 768px) {
+            .hour-grid { grid-template-columns: repeat(4, 1fr); } 
+            .hour-name { font-size: 1.8rem; }
+        }
+        @media (min-width: 1024px) {
+            .hour-grid { grid-template-columns: repeat(3, 1fr); }
+            .hour-name { font-size: 2rem; }
+        }
+
         .setting-slider { width: 100%; cursor: pointer; height: 4px; margin-top: 4px;}
     </style>
 </head>
 <body>
 
-    <div id="navbar" class="bg-[#d4d0c8] px-4 pt-2 border-b border-gray-500 flex select-none shrink-0">
-        <button onclick="app.switchTab('input')" id="tab-btn-input" class="tab-btn active">輸入生日</button>
-        <button onclick="app.switchTab('list')" id="tab-btn-list" class="tab-btn">生日管理</button>
-    </div>
+    <div id="navbar" class="bg-[#d4d0c8] px-4 pt-2 border-b border-gray-500 flex select-none shrink-0 hidden"></div>
 
-    <div class="flex-grow relative bg-[#ebe9d8] overflow-hidden flex flex-col">
+    <div class="flex-grow relative bg-[#ebe9d8] overflow-hidden flex flex-col h-full">
         
         <div id="tab-input" class="flex-grow p-2 md:p-4 flex flex-col h-full overflow-hidden">
-            <div class="w-full h-full border-2 p-3 md:p-4 bg-[#ebe9d8] shadow-lg win-border-out flex flex-col gap-4">
+            <div class="w-full h-full border-2 p-2 md:p-3 bg-[#ebe9d8] shadow-lg win-border-out flex flex-col lg:flex-row gap-4">
                 
-                <div class="flex flex-wrap gap-4 shrink-0">
-                    <div class="flex items-center w-full md:w-auto md:flex-1 min-w-[200px]">
-                        <span class="w-16 text-lg font-bold text-gray-700 whitespace-nowrap">編號</span>
-                        <input type="text" id="inp-id" readonly class="w-full h-10 border-2 px-2 bg-gray-100 text-gray-500 win-border-in text-lg font-mono">
+                <div class="w-full lg:w-1/2 flex flex-col gap-3 h-full min-h-0">
+                    
+                    <div class="flex gap-2 shrink-0">
+                        <div class="flex flex-col w-24">
+                            <span class="text-sm font-bold text-gray-600 pl-1">編號</span>
+                            <input type="text" id="inp-id" readonly class="w-full h-10 border-2 px-2 bg-gray-200 win-border-in text-lg text-center font-mono">
+                        </div>
+                        <div class="flex flex-col flex-grow">
+                            <span class="text-sm font-bold text-gray-600 pl-1">姓名</span>
+                            <input type="text" id="inp-name" class="w-full h-10 border-2 px-2 win-border-in bg-white text-xl font-bold text-blue-900">
+                        </div>
                     </div>
-                    <div class="flex items-center w-full md:w-[60%]">
-                        <span class="w-16 text-lg font-bold text-gray-700 whitespace-nowrap">姓名</span>
-                        <input type="text" id="inp-name" class="w-full h-10 border-2 px-2 win-border-in bg-white text-lg font-bold">
+
+                    <div class="flex justify-between items-center bg-gray-200 p-2 rounded border border-gray-300 shrink-0 win-border-in">
+                        <div class="flex gap-4">
+                            <label class="flex items-center cursor-pointer text-lg font-bold hover:text-blue-700"><input type="radio" name="calType" value="lunar" checked class="w-5 h-5 mr-1">農曆</label>
+                            <label class="flex items-center cursor-pointer text-lg font-bold hover:text-blue-700"><input type="radio" name="calType" value="solar" class="w-5 h-5 mr-1">國曆</label>
+                        </div>
+                        <label class="flex items-center cursor-pointer text-lg font-bold text-red-700 bg-red-100 px-2 rounded border border-red-200"><input type="checkbox" id="inp-leap" class="w-5 h-5 mr-1">閏月</label>
                     </div>
+
+                    <div class="flex flex-row gap-2 flex-grow min-h-0 win-border-out p-2 bg-[#d4d0c8]">
+                        
+                        <div class="w-[45%] flex flex-col gap-3 h-full justify-center">
+                            <input type="hidden" id="inp-year" value="72">
+                            <input type="hidden" id="inp-month" value="9">
+                            <input type="hidden" id="inp-day" value="21">
+                            <input type="hidden" id="inp-hour-num" value="0">
+
+                            <div onclick="app.handleFieldClick('year')" id="row-year" class="input-row flex h-20 gap-2 items-center active" title="點擊帶入數值">
+                                <div class="display-screen flex-grow h-full flex items-center justify-center text-4xl font-bold" id="display-year">72</div>
+                                <div class="unit-label w-16 h-full text-2xl">年</div>
+                            </div>
+
+                            <div onclick="app.handleFieldClick('month')" id="row-month" class="input-row flex h-20 gap-2 items-center" title="點擊帶入數值">
+                                <div class="display-screen flex-grow h-full flex items-center justify-center text-4xl font-bold" id="display-month">9</div>
+                                <div class="unit-label w-16 h-full text-2xl">月</div>
+                            </div>
+
+                            <div onclick="app.handleFieldClick('day')" id="row-day" class="input-row flex h-20 gap-2 items-center" title="點擊帶入數值">
+                                <div class="display-screen flex-grow h-full flex items-center justify-center text-4xl font-bold" id="display-day">21</div>
+                                <div class="unit-label w-16 h-full text-2xl">日</div>
+                            </div>
+                            
+                            <div class="text-center text-xs text-gray-500 mt-1">
+                                <i class="fas fa-info-circle"></i> 輸入數字後點擊按鈕或按 Enter
+                            </div>
+                        </div>
+
+                        <div class="w-[55%] flex flex-col gap-2 h-full justify-center pl-2 border-l border-gray-400">
+                            <div id="pad-display" class="w-full h-12 bg-white win-border-in flex items-center justify-end px-2 text-3xl font-mono text-gray-600 mb-1"></div>
+                            
+                            <div class="grid grid-cols-3 gap-1 flex-grow max-h-[280px]">
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(7)">7</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(8)">8</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(9)">9</button>
+                                
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(4)">4</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(5)">5</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(6)">6</button>
+                                
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(1)">1</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(2)">2</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(3)">3</button>
+                                
+                                <button class="win-btn font-bold text-xl text-red-600" onclick="app.clearPad()">C</button>
+                                <button class="win-btn font-bold text-2xl" onclick="app.pad(0)">0</button>
+                                <button class="win-btn font-bold text-xl text-blue-600" onclick="app.handleFieldClick(app.currentField)">Enter</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 shrink-0">
+                        <button onclick="app.switchTab('list')" class="win-btn h-10 text-lg text-gray-700"><i class="fas fa-list mr-2"></i>生日管理</button>
+                        <button onclick="app.resetForm()" class="win-btn h-10 text-lg text-red-700"><i class="fas fa-trash-alt mr-2"></i>清空重填</button>
+                    </div>
+
                 </div>
 
-                <div class="flex flex-col lg:flex-row gap-4 flex-grow overflow-hidden">
+                <div class="w-full lg:w-1/2 flex flex-col gap-3 h-full min-h-0 border-t lg:border-t-0 lg:border-l border-gray-400 pt-2 lg:pt-0 lg:pl-4">
                     
-                    <div class="w-full lg:w-7/12 flex flex-col h-full min-h-0 border-2 border-gray-400 p-3 relative win-border-out">
-                        <span class="absolute -top-3 left-4 bg-[#ebe9d8] px-2 text-base font-bold text-blue-800">曆法設定</span>
-                        
-                        <div class="flex justify-around items-center bg-gray-200 p-2 rounded border border-gray-300 mb-4 shrink-0">
-                            <label class="flex items-center cursor-pointer text-xl font-bold hover:text-blue-700"><input type="radio" name="calType" value="lunar" checked class="w-5 h-5 mr-2">農曆</label>
-                            <label class="flex items-center cursor-pointer text-xl font-bold hover:text-blue-700"><input type="radio" name="calType" value="solar" class="w-5 h-5 mr-2">國曆</label>
-                            <label class="flex items-center cursor-pointer text-xl font-bold text-red-700"><input type="checkbox" id="inp-leap" class="w-5 h-5 mr-2">閏月</label>
-                        </div>
-
-                        <div class="flex flex-row gap-4 flex-grow h-full min-h-0">
-                            
-                            <div class="w-[55%] flex flex-col justify-between gap-2 h-full pr-2 border-r border-gray-300 py-1">
-                                <input type="hidden" id="inp-year" value="72">
-                                <input type="hidden" id="inp-month" value="9">
-                                <input type="hidden" id="inp-day" value="21">
-                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('year')">
-                                    <div id="display-year" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-gray-800">72</div>
-                                    <span class="text-red-600 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">年</span>
-                                </button>
-                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('month')">
-                                    <div id="display-month" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-blue-800">9</div>
-                                    <span class="text-blue-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">月</span>
-                                </button>
-                                <button type="button" class="flex items-center justify-between h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded" onclick="app.commitPad('day')">
-                                    <div id="display-day" class="flex-1 text-center font-bold text-4xl lg:text-5xl text-purple-800">21</div>
-                                    <span class="text-purple-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">日</span>
-                                </button>
-                                <div class="flex items-center h-full max-h-20 bg-white border-2 border-gray-400 px-2 shadow-inner rounded">
-                                    <input type="number" id="inp-hour-num" data-pad-direct="true" class="w-full h-full text-center font-bold text-4xl lg:text-5xl text-red-800 border-none outline-none bg-transparent p-0" value="0">
-                                    <span class="text-red-800 font-bold text-2xl lg:text-3xl whitespace-nowrap ml-1">時</span>
-                                </div>
-                            </div>
-
-                            <div class="w-[45%] flex flex-col gap-2 content-center pl-2 h-full max-h-[400px]">
-                                <div id="pad-display" class="w-full text-right text-4xl font-mono border-2 border-gray-400 px-3 py-2 bg-white rounded shadow-inner h-16 flex items-center justify-end">0</div>
-                                <div class="grid grid-cols-3 gap-2 flex-grow">
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(7)">7</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(8)">8</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(9)">9</button>
-                                    
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(4)">4</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(5)">5</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(6)">6</button>
-                                    
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(1)">1</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(2)">2</button>
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(3)">3</button>
-                                    
-                                    <button class="win-btn font-bold text-3xl h-full w-full" onclick="app.pad(0)">0</button>
-                                    <button class="win-btn font-bold text-2xl text-red-600 col-span-2 h-full w-full" onclick="app.clearPad()">清除</button>
-                                </div>
-                            </div>
-                        </div>
+                    <button onclick="app.showChart()" class="win-btn w-full py-3 font-black text-blue-900 flex items-center justify-center gap-3 text-4xl bg-gradient-to-b from-yellow-100 to-yellow-300 border-yellow-500 shadow-lg hover:from-yellow-200 hover:to-yellow-400 transform active:scale-[0.98] shrink-0 rounded">
+                        <i class="fas fa-star text-yellow-700 animate-pulse"></i> 排 盤
+                    </button>
+                    
+                    <div class="flex gap-4 justify-center items-center bg-white border-2 border-gray-300 p-2 rounded shrink-0">
+                        <label class="cursor-pointer flex items-center px-4 py-1 rounded hover:bg-red-50 border border-transparent hover:border-red-200 transition-all">
+                            <input type="radio" name="gender" value="F" checked class="w-6 h-6 mr-2 accent-red-600"> 
+                            <span class="text-3xl font-black text-red-600">女</span>
+                        </label>
+                        <div class="w-px h-8 bg-gray-300"></div>
+                        <label class="cursor-pointer flex items-center px-4 py-1 rounded hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all">
+                            <input type="radio" name="gender" value="M" class="w-6 h-6 mr-2 accent-blue-600"> 
+                            <span class="text-3xl font-black text-blue-600">男</span>
+                        </label>
                     </div>
 
-                    <div class="w-full lg:w-5/12 flex flex-col gap-3 h-full min-h-0">
-                        
-                        <button onclick="app.showChart()" class="win-btn w-full py-4 font-bold text-blue-900 flex items-center justify-center gap-3 text-4xl lg:text-5xl bg-yellow-200 border-yellow-400 shadow-md hover:bg-yellow-300 transform active:scale-95 shrink-0">
-                            <i class="fas fa-star text-yellow-600"></i> 排 盤
-                        </button>
-                        
-                        <div class="text-center text-gray-500 text-xs shrink-0"><i class="fas fa-save"></i> 資料自動存檔中</div>
-
-                        <div class="border border-gray-400 p-2 relative mt-2 shrink-0 bg-[#ebe9d8]">
-                            <span class="absolute -top-3 left-4 bg-[#ebe9d8] px-2 text-base font-bold text-gray-700">性別</span>
-                            <div class="flex gap-8 justify-center items-center h-12">
-                                <label class="cursor-pointer text-2xl flex items-center font-bold text-gray-800"><input type="radio" name="gender" value="F" checked class="w-6 h-6 mr-2 accent-pink-600"> 女</label>
-                                <label class="cursor-pointer text-2xl flex items-center font-bold text-gray-800"><input type="radio" name="gender" value="M" class="w-6 h-6 mr-2 accent-blue-600"> 男</label>
+                    <div class="flex-grow flex flex-col min-h-0 bg-gray-100 border border-gray-400 p-2 rounded">
+                        <div class="text-center font-bold text-gray-500 text-sm mb-1">請選擇出生時辰</div>
+                        <div id="hour-grid" class="hour-grid">
                             </div>
-                        </div>
-
-                        <div class="border border-gray-400 p-1 relative mt-2 flex-grow flex flex-col min-h-0 bg-[#ebe9d8]">
-                            <span class="absolute -top-3 left-4 bg-[#ebe9d8] px-2 text-base font-bold text-gray-700">時辰選擇</span>
-                            <div id="hour-list" class="mt-2 p-1 flex-grow bg-white border-2 border-gray-300 grid grid-cols-2 gap-1 overflow-y-auto content-start">
-                                </div>
-                        </div>
                     </div>
+
                 </div>
             </div>
         </div>
 
         <div id="tab-list" class="hidden flex-grow flex-col bg-white h-full">
-            <div class="bg-[#e0e0e0] p-2 border-b border-gray-400 flex gap-2 shrink-0 overflow-x-auto">
-                <button onclick="app.switchTab('input')" class="win-btn px-6 py-2 text-lg font-bold whitespace-nowrap">輸入生日</button>
-                <button onclick="app.deleteSelected()" class="win-btn px-6 py-2 text-lg font-bold text-red-600 whitespace-nowrap">刪除</button>
-                <div class="border-l-2 border-gray-400 mx-2 h-full"></div>
-                <button onclick="app.exportJSON()" class="win-btn px-6 py-2 text-lg font-bold text-blue-600 whitespace-nowrap">匯出 JSON</button>
-                <button onclick="document.getElementById('file-input').click()" class="win-btn px-6 py-2 text-lg font-bold whitespace-nowrap">匯入 JSON</button>
+            <div class="bg-[#e0e0e0] p-2 border-b border-gray-400 flex gap-2 shrink-0 overflow-x-auto items-center">
+                <button onclick="app.switchTab('input')" class="win-btn px-4 py-2 text-lg font-bold whitespace-nowrap bg-blue-50 border-blue-300 text-blue-800">
+                    <i class="fas fa-arrow-left mr-1"></i> 返回輸入
+                </button>
+                <div class="border-l-2 border-gray-400 mx-2 h-8"></div>
+                <button onclick="app.deleteSelected()" class="win-btn px-4 py-2 text-lg font-bold text-red-600 whitespace-nowrap">刪除選取</button>
+                <button onclick="app.exportJSON()" class="win-btn px-4 py-2 text-lg font-bold text-green-700 whitespace-nowrap">匯出備份</button>
+                <button onclick="document.getElementById('file-input').click()" class="win-btn px-4 py-2 text-lg font-bold text-gray-700 whitespace-nowrap">匯入備份</button>
                 <input type="file" id="file-input" class="hidden" onchange="app.importJSON(this)">
             </div>
             <div class="flex-grow overflow-auto p-2">
                 <table class="w-full data-table border-collapse w-full">
                     <thead class="sticky top-0 z-10 shadow-sm">
-                        <tr><th class="w-24">編號</th><th class="w-40">姓名</th><th class="w-16">性別</th><th class="w-20">曆別</th><th class="w-20">年</th><th class="w-16">月</th><th class="w-16">日</th><th class="w-20">時</th><th>閏</th></tr>
+                        <tr><th class="w-20">編號</th><th class="w-32">姓名</th><th class="w-16">性別</th><th class="w-16">曆法</th><th class="w-20">年</th><th class="w-16">月</th><th class="w-16">日</th><th class="w-24">時</th><th>閏</th></tr>
                     </thead>
                     <tbody id="record-tbody"></tbody>
                 </table>
@@ -281,22 +360,25 @@
 
         // === 應用邏輯 ===
         const app = {
-            data: [], currentTab: 'input', lastFocusedInput: null, padBuffer: "",
-            hourLabels: ["早子 (00-01)", "丑 (01-03)", "寅 (03-05)", "卯 (05-07)", "辰 (07-09)", "巳 (09-11)", "午 (11-13)", "未 (13-15)", "申 (15-17)", "酉 (17-19)", "戌 (19-21)", "亥 (21-23)", "夜子 (23-00)"],
+            data: [], currentTab: 'input', currentField: 'year', padBuffer: "",
             fontConfig: { major: 40, minor: 24, mini: 16, num: 20 },
 
             init: function() {
-                const hourListDiv = document.getElementById('hour-list');
-                this.hourLabels.forEach((label, idx) => {
+                // 初始化時辰 Grid
+                const hourGrid = document.getElementById('hour-grid');
+                const branches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+                const times = ["00-01 / 23-00", "01-03", "03-05", "05-07", "07-09", "09-11", "11-13", "13-15", "15-17", "17-19", "19-21", "21-23"];
+                
+                branches.forEach((b, i) => {
                     const div = document.createElement('div');
-                    div.className = "hour-option flex items-center justify-center p-2 border border-gray-300 cursor-pointer rounded bg-gray-50 hover:bg-blue-100 transition-colors text-2xl font-bold text-gray-600 select-none";
-                    div.id = `hour-div-${idx}`;
-                    div.innerHTML = `${label}`;
-                    div.onclick = () => { 
-                        app.updateHourInput(idx); 
-                        app.highlightHour(idx);
+                    div.className = "hour-option";
+                    div.id = `hour-btn-${i}`;
+                    div.innerHTML = `<div class="hour-name">${b}</div><div class="hour-time">${times[i]}</div>`;
+                    div.onclick = () => {
+                        let val = (i === 0) ? 0 : (i - 1) * 2 + 1;
+                        app.updateHourInput(val, i); 
                     };
-                    hourListDiv.appendChild(div);
+                    hourGrid.appendChild(div);
                 });
 
                 const saved = localStorage.getItem('zwds_data');
@@ -305,46 +387,99 @@
                 
                 const savedSettings = localStorage.getItem('zwds_settings');
                 if (savedSettings) { try { Object.assign(this.fontConfig, JSON.parse(savedSettings)); } catch(e) {} }
-                Object.keys(this.fontConfig).forEach(k => this.updateFontSize(k, this.fontConfig[k]));
 
-                const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
-                inputs.forEach(inp => { inp.addEventListener('input', () => app.autoSave()); inp.addEventListener('focus', () => app.lastFocusedInput = inp); });
-                document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(inp => inp.addEventListener('change', () => app.autoSave()));
-                
-                document.addEventListener('keydown', (e) => { if (e.key === "Escape" && this.currentTab === 'chart') this.switchTab('input'); });
-                document.getElementById('tab-chart').addEventListener('dblclick', (e) => { if(e.target.tagName !== 'INPUT') this.switchTab('input'); });
+                document.querySelectorAll('input').forEach(inp => {
+                    inp.addEventListener('input', () => app.autoSave());
+                });
+                document.addEventListener('keydown', (e) => { 
+                    if (e.key === "Escape" && this.currentTab === 'chart') this.returnToInput(); 
+                });
             },
 
-            highlightHour: function(idx) {
-                document.querySelectorAll('.hour-option').forEach(div => div.classList.remove('selected', 'bg-blue-200', 'border-blue-500', 'text-blue-900'));
-                const target = document.getElementById(`hour-div-${idx}`);
-                if(target) target.classList.add('selected', 'bg-blue-200', 'border-blue-500', 'text-blue-900');
+            // === 核心更新：處理欄位點擊與確認 ===
+            handleFieldClick: function(targetField) {
+                // 如果緩衝區有數字，代表使用者想把這個數字填入點擊的欄位
+                if (this.padBuffer.length > 0) {
+                    this.validateAndCommit(targetField);
+                } else {
+                    // 緩衝區為空，只是單純切換焦點
+                    this.selectField(targetField);
+                }
             },
 
-            updateFieldDisplay: function(field, value) {
-                const display = document.getElementById(`display-${field}`);
-                if (display) display.textContent = (value !== undefined && value !== null && value !== "") ? value : "--";
-            },
-
-            updatePadDisplay: function() {
-                const padEl = document.getElementById('pad-display');
-                if (padEl) padEl.textContent = this.padBuffer && this.padBuffer.length ? this.padBuffer : '0';
-            },
-
-            commitPad: function(field) {
+            validateAndCommit: function(targetField) {
                 if (!this.padBuffer.length) return;
-                const input = document.getElementById(`inp-${field}`);
-                if (!input) return;
-                const value = parseInt(this.padBuffer, 10);
-                if (isNaN(value)) { this.padBuffer = ""; this.updatePadDisplay(); return; }
-                input.value = value;
-                this.updateFieldDisplay(field, value);
+                const val = parseInt(this.padBuffer, 10);
+                
+                // 驗證邏輯
+                if (targetField === 'year') {
+                    // 年份無特別邏輯限制，僅長度限制(已在pad處理)，或可加 > 0
+                } else if (targetField === 'month') {
+                    if (val < 1 || val > 12) { 
+                        alert("月份需為 1 到 12"); 
+                        this.clearPad(); 
+                        return; 
+                    }
+                } else if (targetField === 'day') {
+                    if (val < 1 || val > 31) { 
+                        alert("日期需為 1 到 31"); 
+                        this.clearPad(); 
+                        return; 
+                    }
+                }
+
+                // 寫入數值
+                document.getElementById(`inp-${targetField}`).value = val;
+                document.getElementById(`display-${targetField}`).textContent = val;
                 this.padBuffer = "";
                 this.updatePadDisplay();
                 this.autoSave();
+
+                // 自動跳轉到下一欄位
+                if (targetField === 'year') this.selectField('month');
+                else if (targetField === 'month') this.selectField('day');
+                else if (targetField === 'day') this.selectField('year'); // 循環回年
             },
 
-            updateFontSize: function(type, val) { this.fontConfig[type] = val; document.documentElement.style.setProperty(`--fs-${type}`, val + 'px'); },
+            selectField: function(field) {
+                this.currentField = field;
+                document.querySelectorAll('.input-row').forEach(b => b.classList.remove('active'));
+                document.getElementById(`row-${field}`).classList.add('active');
+                this.padBuffer = "";
+                this.updatePadDisplay();
+            },
+
+            updateHourInput: function(val, idx) {
+                document.getElementById('inp-hour-num').value = val;
+                document.querySelectorAll('.hour-option').forEach(d => d.classList.remove('selected'));
+                document.getElementById(`hour-btn-${idx}`).classList.add('selected');
+                this.autoSave();
+            },
+
+            pad: function(n) {
+                // 根據當前焦點欄位，限制輸入長度
+                const maxLen = (this.currentField === 'year') ? 3 : 2;
+                
+                if (this.padBuffer.length >= maxLen) return;
+                this.padBuffer += String(n);
+                this.updatePadDisplay();
+            },
+
+            clearPad: function() {
+                this.padBuffer = "";
+                this.updatePadDisplay();
+            },
+
+            updatePadDisplay: function() {
+                const el = document.getElementById('pad-display');
+                el.innerHTML = `${this.padBuffer}<span class="animate-pulse">_</span>`;
+            },
+
+            updateFontSize: function(type, val) { 
+                this.fontConfig[type] = val; 
+                document.documentElement.style.setProperty(`--fs-${type}`, val + 'px'); 
+            },
+            
             saveFontSettings: function() {
                 localStorage.setItem('zwds_settings', JSON.stringify(this.fontConfig));
                 const btn = document.querySelector('.save-settings-btn');
@@ -353,28 +488,32 @@
 
             switchTab: function(tabId) {
                 this.currentTab = tabId;
-                document.getElementById('tab-input').classList.add(tabId==='input'?'flex':'hidden');
-                if(tabId!=='input') document.getElementById('tab-input').classList.add('hidden'); else document.getElementById('tab-input').classList.remove('hidden');
+                document.getElementById('tab-input').classList.toggle('hidden', tabId !== 'input');
+                document.getElementById('tab-input').classList.toggle('flex', tabId === 'input');
+                
+                document.getElementById('tab-list').classList.toggle('hidden', tabId !== 'list');
+                document.getElementById('tab-list').classList.toggle('flex', tabId === 'list');
 
-                document.getElementById('tab-list').classList.toggle('flex', tabId==='list');
-                document.getElementById('tab-list').classList.toggle('hidden', tabId!=='list');
+                document.getElementById('tab-chart').classList.toggle('hidden', tabId !== 'chart');
 
-                document.getElementById('tab-chart').classList.toggle('hidden', tabId!=='chart');
+                if (tabId === 'list') this.renderTable();
+            },
 
-                const navbar = document.getElementById('navbar');
-                if (tabId === 'chart') { navbar.classList.add('hidden'); } 
-                else {
-                    navbar.classList.remove('hidden');
-                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                    document.getElementById(`tab-btn-${tabId}`).classList.add('active');
-                    if (tabId === 'list') this.renderTable();
+            enterFullscreen: function() {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(e => console.log(e));
                 }
             },
 
-            updateHourInput: function(idx) {
-                let h = (idx === 0) ? 0 : (idx === 12) ? 23 : (idx - 1) * 2 + 1;
-                document.getElementById('inp-hour-num').value = h;
-                this.autoSave();
+            exitFullscreen: function() {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(e => console.log(e));
+                }
+            },
+
+            returnToInput: function() {
+                this.exitFullscreen();
+                this.switchTab('input');
             },
 
             resetForm: function() {
@@ -382,24 +521,32 @@
                 this.data.forEach(d => { if(parseInt(d.id)>maxId) maxId=parseInt(d.id); });
                 document.getElementById('inp-id').value = String(maxId + 1).padStart(6, '0');
                 document.getElementById('inp-name').value = "";
-                document.getElementById('inp-year').value = 72; this.updateFieldDisplay('year', 72);
-                document.getElementById('inp-month').value = 9; this.updateFieldDisplay('month', 9);
-                document.getElementById('inp-day').value = 21; this.updateFieldDisplay('day', 21);
-                document.getElementById('inp-hour-num').value = 0;
+                
+                document.getElementById('inp-year').value = 72; 
+                document.getElementById('display-year').textContent = 72;
+                
+                document.getElementById('inp-month').value = 9; 
+                document.getElementById('display-month').textContent = 9;
+                
+                document.getElementById('inp-day').value = 21; 
+                document.getElementById('display-day').textContent = 21;
+                
                 document.querySelector('input[name="calType"][value="lunar"]').checked = true;
                 document.querySelector('input[name="gender"][value="F"]').checked = true;
                 document.getElementById('inp-leap').checked = false;
-                this.padBuffer = "";
-                this.updatePadDisplay();
-                this.highlightHour(0);
+                
+                this.updateHourInput(0, 0);
+                this.selectField('year');
             },
 
             autoSave: function() {
                 const id = document.getElementById('inp-id').value;
                 const record = {
                     id: id, name: document.getElementById('inp-name').value || "未命名",
-                    year: parseInt(document.getElementById('inp-year').value), month: parseInt(document.getElementById('inp-month').value),
-                    day: parseInt(document.getElementById('inp-day').value), hour: parseInt(document.getElementById('inp-hour-num').value),
+                    year: parseInt(document.getElementById('inp-year').value), 
+                    month: parseInt(document.getElementById('inp-month').value),
+                    day: parseInt(document.getElementById('inp-day').value), 
+                    hour: parseInt(document.getElementById('inp-hour-num').value),
                     calType: document.querySelector('input[name="calType"]:checked').value,
                     gender: document.querySelector('input[name="gender"]:checked').value,
                     isLeap: document.getElementById('inp-leap').checked
@@ -408,56 +555,50 @@
                 if (idx >= 0) this.data[idx] = record; else this.data.push(record);
                 localStorage.setItem('zwds_data', JSON.stringify(this.data));
             },
-            
-            pad: function(n) {
-                if (this.lastFocusedInput && this.lastFocusedInput.dataset && this.lastFocusedInput.dataset.padDirect === "true") {
-                    this.lastFocusedInput.value = String(this.lastFocusedInput.value || "") + n;
-                    this.autoSave();
-                    return;
-                }
-                if (this.padBuffer.length >= 6) return;
-                this.padBuffer += String(n);
-                this.updatePadDisplay();
-            },
-            clearPad: function() {
-                if (this.lastFocusedInput && this.lastFocusedInput.dataset && this.lastFocusedInput.dataset.padDirect === "true") {
-                    this.lastFocusedInput.value = "";
-                    this.autoSave();
-                    return;
-                }
-                this.padBuffer = "";
-                this.updatePadDisplay();
-            },
 
             renderTable: function() {
                 const tbody = document.getElementById('record-tbody'); tbody.innerHTML = "";
                 this.data.forEach(d => {
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td>${d.id}</td><td>${d.name}</td><td>${d.gender==='M'?'男':'女'}</td><td>${d.calType==='lunar'?'農曆':'國曆'}</td><td>${d.year}</td><td>${d.month}</td><td>${d.day}</td><td>${d.hour}</td><td>${d.isLeap?'閏':''}</td>`;
+                    const hourLabel = this.getHourLabel(d.hour);
+                    tr.innerHTML = `<td>${d.id}</td><td>${d.name}</td><td class="${d.gender==='M'?'text-blue-800':'text-red-800'} font-bold">${d.gender==='M'?'男':'女'}</td><td>${d.calType==='lunar'?'農曆':'國曆'}</td><td>${d.year}</td><td>${d.month}</td><td>${d.day}</td><td>${hourLabel}</td><td>${d.isLeap?'閏':''}</td>`;
                     tr.onclick = () => { this.loadRecord(d); this.switchTab('input'); }; tbody.appendChild(tr);
                 });
             },
-            loadRecord: function(d) {
-                document.getElementById('inp-id').value = d.id; document.getElementById('inp-name').value = d.name;
-                document.getElementById('inp-year').value = d.year; this.updateFieldDisplay('year', d.year);
-                document.getElementById('inp-month').value = d.month; this.updateFieldDisplay('month', d.month);
-                document.getElementById('inp-day').value = d.day; this.updateFieldDisplay('day', d.day);
-                document.getElementById('inp-hour-num').value = d.hour;
-                document.querySelector(`input[name="calType"][value="${d.calType}"]`).checked = true; document.querySelector(`input[name="gender"][value="${d.gender}"]`).checked = true; document.getElementById('inp-leap').checked = d.isLeap;
-                let hIdx = (d.hour===23)?12:(Math.floor((d.hour+1)/2)); this.highlightHour(hIdx);
-                this.padBuffer = "";
-                this.updatePadDisplay();
+            
+            getHourLabel: function(h) {
+                if (h===23 || h===0) return "子";
+                const idx = Math.floor((h+1)/2);
+                return ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"][idx];
             },
-            deleteSelected: function() { const id = document.getElementById('inp-id').value; if(!confirm("刪除 ("+id+") ?")) return; this.data = this.data.filter(d => d.id !== id); localStorage.setItem('zwds_data', JSON.stringify(this.data)); this.resetForm(); this.renderTable(); },
+
+            loadRecord: function(d) {
+                document.getElementById('inp-id').value = d.id; 
+                document.getElementById('inp-name').value = d.name;
+                document.getElementById('inp-year').value = d.year; document.getElementById('display-year').textContent = d.year;
+                document.getElementById('inp-month').value = d.month; document.getElementById('display-month').textContent = d.month;
+                document.getElementById('inp-day').value = d.day; document.getElementById('display-day').textContent = d.day;
+                document.querySelector(`input[name="calType"][value="${d.calType}"]`).checked = true; 
+                document.querySelector(`input[name="gender"][value="${d.gender}"]`).checked = true; 
+                document.getElementById('inp-leap').checked = d.isLeap;
+                let hIdx = (d.hour===23 || d.hour===0) ? 0 : (Math.floor((d.hour+1)/2)); 
+                this.updateHourInput(d.hour, hIdx);
+                this.selectField('year');
+            },
+
+            deleteSelected: function() { const id = document.getElementById('inp-id').value; if(!confirm("確定刪除目前編號 ("+id+") 的資料嗎?")) return; this.data = this.data.filter(d => d.id !== id); localStorage.setItem('zwds_data', JSON.stringify(this.data)); this.resetForm(); this.renderTable(); },
 
             showChart: function() {
                 this.autoSave();
-                let y = parseInt(document.getElementById('inp-year').value); if(y < 1000) y += 1911;
+                let y = parseInt(document.getElementById('inp-year').value); 
+                if(y < 1900) y += 1911;
                 const m = parseInt(document.getElementById('inp-month').value), d = parseInt(document.getElementById('inp-day').value), h = parseInt(document.getElementById('inp-hour-num').value);
                 const g = document.querySelector('input[name="gender"]:checked').value, lunar = document.querySelector('input[name="calType"]:checked').value === 'lunar', leap = document.getElementById('inp-leap').checked;
+                
                 const result = ZWDSEngine.generate(y, m, d, h, g, lunar, leap);
                 this.renderChartDOM(result);
                 this.switchTab('chart');
+                this.enterFullscreen(); // 進入全螢幕
             },
 
             renderChartDOM: function(data) {
@@ -474,8 +615,25 @@
                 });
                 const mid = document.createElement('div'); mid.className = "bg-white z-10 border border-black flex flex-col"; mid.style.gridArea = "2/2/4/4"; mid.ondblclick = (e) => e.stopPropagation();
                 mid.innerHTML = `
-                    <div class="text-center border-b border-red-800 pb-1 mb-1 pt-1 flex justify-between items-center px-4"><div class="text-xs text-gray-400 w-10"></div><h1 class="text-xl font-bold text-purple-900 tracking-[0.5em]">紫微論斷</h1><div class="text-xs text-gray-400 w-10 text-right cursor-pointer hover:text-red-600" onclick="app.switchTab('input')" title="離開"><i class="fas fa-times"></i></div></div>
-                    <div class="flex-grow flex px-2 py-1"><div class="w-1/3 border-r border-dashed border-gray-400 flex flex-col justify-center text-sm gap-1"><div class="flex justify-between px-2"><span>化祿</span><span>廉貞</span></div><div class="flex justify-between px-2"><span>化權</span><span>破軍</span></div><div class="flex justify-between px-2"><span>化科</span><span>武曲</span></div><div class="flex justify-between px-2"><span>化忌</span><span>太陽</span></div><div class="mt-1 text-center text-xs text-gray-500">局：${data.meta.bureau}</div></div><div class="w-2/3 pl-4 flex flex-col justify-center text-sm font-bold leading-relaxed text-gray-800"><div>農曆：<span class="font-normal">${data.meta.lunar}</span></div><div>陽曆：<span class="font-normal">${data.meta.solar}</span></div><div>八字：<span class="text-blue-800">${data.meta.ganzhi}年</span> (${data.meta.gender==='M'?'陽男':'陰女'})</div><div>命宮：${data.meta.ming}</div><div>身宮：${data.meta.shen}</div></div></div>
+                    <div class="flex-grow flex flex-col px-2 py-1 relative">
+                        <div class="flex justify-between items-start pt-2 pb-2 border-b border-dashed border-gray-300">
+                             <div class="flex flex-col justify-center text-sm font-bold leading-relaxed text-gray-800 w-2/3">
+                                <div><span class="text-blue-900 text-lg">${data.meta.name || document.getElementById('inp-name').value}</span></div>
+                                <div>${data.meta.lunar} / ${data.meta.solar}</div>
+                                <div><span class="text-blue-800">${data.meta.ganzhi}年</span> (${data.meta.gender==='M'?'陽男':'陰女'}) ${data.meta.bureau} 命宮:${data.meta.ming} 身宮:${data.meta.shen}</div>
+                             </div>
+                             <div class="w-1/3 text-right pl-2">
+                                <button onclick="app.returnToInput()" class="w-full h-20 bg-red-100 border-2 border-red-600 rounded-lg text-red-700 font-black text-2xl shadow-md hover:bg-red-200 hover:shadow-lg active:scale-95 flex flex-col items-center justify-center transition-all">
+                                    <i class="fas fa-undo mb-1"></i>
+                                    返回輸入
+                                </button>
+                             </div>
+                        </div>
+                        <div class="flex-grow flex items-center justify-center text-sm gap-4 pt-2">
+                            <div class="flex flex-col gap-1"><div>化祿: <span class="font-bold text-red-700">廉貞</span></div><div>化權: <span class="font-bold text-red-700">破軍</span></div></div>
+                            <div class="flex flex-col gap-1"><div>化科: <span class="font-bold text-red-700">武曲</span></div><div>化忌: <span class="font-bold text-blue-700">太陽</span></div></div>
+                        </div>
+                    </div>
                     <div class="border-t border-gray-300 p-2 bg-gray-50 text-xs flex items-center"><div class="flex gap-4 justify-center flex-grow"><div class="w-20">甲級星 <input type="range" class="setting-slider" min="16" max="40" value="${app.fontConfig.major}" oninput="app.updateFontSize('major', this.value)"></div><div class="w-20">乙級星 <input type="range" class="setting-slider" min="10" max="28" value="${app.fontConfig.minor}" oninput="app.updateFontSize('minor', this.value)"></div><div class="w-20">丙級星 <input type="range" class="setting-slider" min="8" max="16" value="${app.fontConfig.mini}" oninput="app.updateFontSize('mini', this.value)"></div><div class="w-20">數字 <input type="range" class="setting-slider" min="10" max="20" value="${app.fontConfig.num}" oninput="app.updateFontSize('num', this.value)"></div></div><button onclick="app.saveFontSettings()" class="win-btn px-2 py-1 ml-2 text-blue-700 save-settings-btn" title="儲存設定"><i class="fas fa-save"></i></button></div>
                 `;
                 c.appendChild(mid);
