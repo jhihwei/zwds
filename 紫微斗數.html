@@ -306,7 +306,39 @@
             LuCun_Map: {0: 2, 1: 3, 2: 5, 3: 6, 4: 5, 5: 6, 6: 8, 7: 9, 8: 11, 9: 0},
             KuiYue_Map: {0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 7:[6,2], 8:[5,3], 9:[5,3]},
             SiHua_Table: [["廉貞", "破軍", "武曲", "太陽"], ["天機", "天梁", "紫微", "太陰"], ["天同", "天機", "文昌", "廉貞"], ["太陰", "天同", "天機", "巨門"], ["貪狼", "太陰", "右弼", "天機"], ["武曲", "貪狼", "天梁", "文曲"], ["太陽", "武曲", "太陰", "天同"], ["巨門", "太陽", "文曲", "文昌"], ["天梁", "紫微", "左輔", "武曲"], ["破軍", "巨門", "太陰", "貪狼"]],
-            getBrightness: function(n) { if(["紫微","天府","太陽","太陰"].includes(n)) return "廟"; if(["七殺","破軍","貪狼"].includes(n)) return "旺"; if(["天機","天同"].includes(n)) return "利"; return "得"; },
+            // 星曜亮度表：[子,丑,寅,卯,辰,巳,午,未,申,酉,戌,亥] 廟旺得利平不陷 (參考 iztro.com)
+            Brightness: {
+                "紫微": ["平","廟","旺","旺","得","旺","廟","廟","旺","旺","得","旺"],
+                "天機": ["廟","陷","得","旺","利","平","廟","陷","得","旺","利","平"],
+                "太陽": ["陷","不","旺","廟","旺","旺","旺","得","得","陷","不","陷"],
+                "武曲": ["旺","廟","得","利","廟","平","旺","廟","得","利","廟","平"],
+                "天同": ["旺","不","利","平","平","廟","陷","不","旺","平","平","廟"],
+                "廉貞": ["平","利","廟","平","利","陷","平","利","廟","平","利","陷"],
+                "天府": ["廟","廟","廟","得","廟","得","旺","廟","得","旺","廟","得"],
+                "太陰": ["廟","廟","旺","陷","陷","陷","不","不","利","不","旺","廟"],
+                "貪狼": ["旺","廟","平","利","廟","陷","旺","廟","平","利","廟","陷"],
+                "巨門": ["旺","不","廟","廟","陷","旺","旺","不","廟","廟","陷","旺"],
+                "天相": ["廟","廟","廟","陷","得","得","廟","得","廟","陷","得","得"],
+                "天梁": ["廟","旺","廟","廟","廟","陷","廟","旺","陷","得","廟","陷"],
+                "七殺": ["旺","廟","廟","旺","廟","平","旺","廟","廟","廟","廟","平"],
+                "破軍": ["廟","旺","得","陷","旺","平","廟","旺","得","陷","旺","平"]
+            },
+            // === 新增星曜對照表 ===
+            TianGuan_Map: {0:7, 1:4, 2:5, 3:6, 4:5, 5:6, 6:7, 7:4, 8:11, 9:8},
+            TianFu_Map: {0:9, 1:8, 2:0, 3:11, 4:0, 5:11, 6:2, 7:1, 8:6, 9:5},
+            TianDe_Map: {0:9, 1:8, 2:0, 3:11, 4:0, 5:11, 6:2, 7:1, 8:6, 9:5},
+            HuaGai_Map: {0:4, 1:1, 2:10, 3:7, 4:4, 5:1, 6:10, 7:7, 8:4, 9:1, 10:10, 11:7},
+            XianChi_Map: {0:9, 1:6, 2:3, 3:0, 4:9, 5:6, 6:3, 7:0, 8:9, 9:6, 10:3, 11:0},
+            FeiLian_Map: {0:8, 1:5, 2:2, 3:11, 4:8, 5:5, 6:2, 7:11, 8:8, 9:5, 10:2, 11:11},
+            PoSui_Map: {0:5, 1:1, 2:9, 3:5, 4:1, 5:9, 6:5, 7:1, 8:9, 9:5, 10:1, 11:9},
+            JieShen_Map: [8,8,10,10,0,0,2,2,4,4,6,6],
+            TianYue_Map: [10,5,4,2,6,3,11,2,5,8,4,3],
+            YueDe_Map: [5,4,3,2,1,0,11,10,9,8,7,6],
+            // 流年十二神
+            SuiQian12: ["歲建", "晦氣", "喪門", "貫索", "官符", "小耗", "大耗", "龍德", "白虎", "天德", "弔客", "病符"],
+            JiangQian12: ["將星", "攀鞍", "歲驛", "息神", "華蓋", "劫煞", "災煞", "天煞", "指背", "咸池", "月煞", "亡神"],
+            JiangXing_Map: {0:0, 1:9, 2:6, 3:3, 4:0, 5:9, 6:6, 7:3, 8:0, 9:9, 10:6, 11:3},
+            getBrightness: function(n, pos) { if(this.Brightness[n]) return this.Brightness[n][this.idx(pos)]; return ""; },
             idx: n => (n % 12 + 12) % 12,
             getNayinBureau: function(g, z) { let t = (Math.floor(g/2)+1) + ([0,1,6,7].includes(z)?1:[2,3,8,9].includes(z)?2:3); if(t>5) t-=5; return {1:3, 2:4, 3:2, 4:6, 5:5}[t]; },
             generate: function(year, month, day, hour, gender, isLunar, isLeap) {
@@ -327,24 +359,51 @@
                 let zwIdx = this.idx(2 + ((diff % 2 !== 0) ? (q - diff) : (q + diff)) - 1);
                 let tfIdx = this.idx(4 - zwIdx);
                 let chart = {};
-                for (let i = 0; i < 12; i++) chart[i] = { idx: i, name: this.Branches[i], gan: this.Stems[(tigerGan+this.idx(i-2))%10], palace: this.PalaceNames[this.idx(mingIdx-i)], majors: [], minors: [], minis:[], daxian: "", xiaoxian: [], changsheng: "", boshi: "" };
-                this.placeStars(chart, zwIdx, tfIdx, lMonth, lDay, hourIdx, yearGan, yearZhi);
+                for (let i = 0; i < 12; i++) chart[i] = { idx: i, name: this.Branches[i], gan: this.Stems[(tigerGan+this.idx(i-2))%10], palace: this.PalaceNames[this.idx(mingIdx-i)], majors: [], minors: [], minis:[], minis2:[], daxian: "", xiaoxian: [], changsheng: "", boshi: "", suiqian: "", jiangqian: "" };
+                this.placeStars(chart, zwIdx, tfIdx, lMonth, lDay, hourIdx, yearGan, yearZhi, mingIdx, shenIdx);
                 this.calcLimits(chart, bureauNum, yearGan, yearZhi, mingIdx, gender);
                 this.applySiHua(chart, yearGan);
                 let luPos = this.LuCun_Map[yearGan], isClock = ((yearGan%2===0)&&gender==='M')||((yearGan%2!==0)&&gender==='F');
                 for(let i=0; i<12; i++) chart[isClock?this.idx(luPos+i):this.idx(luPos-i)].boshi = this.Doctor12[i];
+                // 歲前十二神（依生年支）
+                for(let i=0; i<12; i++) chart[this.idx(yearZhi+i)].suiqian = this.SuiQian12[i];
+                // 將前十二神（依生年支三合局）
+                let jiangPos = this.JiangXing_Map[yearZhi];
+                for(let i=0; i<12; i++) chart[this.idx(jiangPos+i)].jiangqian = this.JiangQian12[i];
                 return { meta: { solar: solar.toYmd(), lunar: finalLunar.toString(), ganzhi: finalLunar.getYearInGanZhi(), bureau: this.BureauMap[bureauNum], ming: this.Branches[mingIdx], shen: this.Branches[shenIdx], gender }, chart };
             },
-            placeStars: function(chart, zwIdx, tfIdx, m, d, h, g, z) {
-                const add = (i, n, rank="mini") => { let b=(rank==="major")?this.getBrightness(n):""; let target = (rank==="major") ? chart[this.idx(i)].majors : (rank==="minor") ? chart[this.idx(i)].minors : chart[this.idx(i)].minis; target.push({name:n, type:rank, bright:b}); };
+            placeStars: function(chart, zwIdx, tfIdx, m, d, h, g, z, mingIdx, shenIdx) {
+                const add = (i, n, rank="mini") => { let pos=this.idx(i); let b=(rank==="major")?this.getBrightness(n,pos):""; let target = (rank==="major") ? chart[pos].majors : (rank==="minor") ? chart[pos].minors : chart[pos].minis; target.push({name:n, type:rank, bright:b}); };
+                const add2 = (i, n) => { chart[this.idx(i)].minis2.push({name:n, type:"mini2"}); };
                 [[0,"紫微"],[-1,"天機"],[-3,"太陽"],[-4,"武曲"],[-5,"天同"],[-8,"廉貞"]].forEach(s=>add(zwIdx+s[0],s[1],"major"));
                 [[0,"天府"],[1,"太陰"],[2,"貪狼"],[3,"巨門"],[4,"天相"],[5,"天梁"],[6,"七殺"],[10,"破軍"]].forEach(s=>add(tfIdx+s[0],s[1],"major"));
-                add(10-h,"文昌","minor"); add(4+h,"文曲","minor"); add(4+(m-1),"左輔","minor"); add(10-(m-1),"右弼","minor"); add(11-h,"地空","minor"); add(11+h,"地劫","minor");
+                // 時系星
+                let wcIdx = this.idx(10-h), wqIdx = this.idx(4+h), zfIdx = this.idx(4+(m-1)), ybIdx = this.idx(10-(m-1));
+                add(wcIdx,"文昌","minor"); add(wqIdx,"文曲","minor"); add(zfIdx,"左輔","minor"); add(ybIdx,"右弼","minor"); add(11-h,"地空","minor"); add(11+h,"地劫","minor");
                 let [k,y]=this.KuiYue_Map[g]; add(k,"天魁","minor"); add(y,"天鉞","minor"); let l=this.LuCun_Map[g]; add(l,"祿存","minor"); add(l+1,"擎羊","minor"); add(l-1,"陀羅","minor");
                 let f={0:2,4:2,8:2,2:1,6:1,10:1,11:9,3:9,7:9,5:3,9:3,1:3}[z], b={2:3,6:3,10:3,0:10,4:10,8:10,5:10,9:10,1:10,11:10,3:10,7:10}[z];
                 add(f+h,"火星","minor"); add(b+h,"鈴星","minor"); add({0:2,4:2,8:2,2:8,6:8,10:8,11:5,3:5,7:5,5:11,9:11,1:11}[z],"天馬","minor");
                 add(3-z,"紅鸞","mini"); add(3-z+6,"天喜","mini"); add(9+(m-1),"天刑","mini"); add(1+(m-1),"天姚","mini");
                 add({11:2,0:2,1:2,2:5,3:5,4:5,5:8,6:8,7:8,8:11,9:11,10:11}[z],"孤辰","mini"); add({11:10,0:10,1:10,2:1,3:1,4:1,5:4,6:4,7:4,8:7,9:7,10:7}[z],"寡宿","mini");
+                // === 新增乙級雜曜 (minis2) ===
+                // 年支系：龍池、鳳閣、天哭、天虛
+                add2(4+z,"龍池"); add2(10-z,"鳳閣"); add2(6-z,"天哭"); add2(6+z,"天虛");
+                // 年支三合局系：華蓋、咸池、蜚廉、破碎
+                add2(this.HuaGai_Map[z],"華蓋"); add2(this.XianChi_Map[z],"咸池"); add2(this.FeiLian_Map[z],"蜚廉"); add2(this.PoSui_Map[z],"破碎");
+                // 年干系：天官、天福、天德
+                add2(this.TianGuan_Map[g],"天官"); add2(this.TianFu_Map[g],"天福"); add2(this.TianDe_Map[g],"天德");
+                // 時系：台輔、封誥
+                add2(6+h,"台輔"); add2(2-h,"封誥");
+                // 月系：解神、天巫、天月、陰煞、月德
+                add2(this.JieShen_Map[m-1],"解神"); add2(5+(m-1),"天巫"); add2(this.TianYue_Map[m-1],"天月"); add2(2-(m-1),"陰煞"); add2(this.YueDe_Map[m-1],"月德");
+                // 日系：三台、八座（依左輔右弼位置+日數）
+                add2(zfIdx+(d-1),"三台"); add2(ybIdx-(d-1),"八座");
+                // 日系：恩光、天貴（依文昌文曲位置+日數-1）
+                add2(wcIdx+(d-2),"恩光"); add2(wqIdx+(d-2),"天貴");
+                // 依命身宮：天才、天壽
+                add2(mingIdx+z,"天才"); add2(shenIdx+z,"天壽");
+                // 丙級固定位置：天傷（交友宮）、天使（疾厄宮）
+                add2(mingIdx-7,"天傷"); add2(mingIdx-5,"天使");
             },
             calcLimits: function(chart, b, g, z, m, gen) {
                 let isClock = ((g%2===0)&&gen==='M')||((g%2!==0)&&gen==='F');
@@ -354,7 +413,7 @@
             },
             applySiHua: function(chart, g) {
                 let sh=this.SiHua_Table[g], m=["祿","權","科","忌"], c=["mark-lu","mark-quan","mark-ke","mark-ji"];
-                Object.values(chart).forEach(cell=>{ [cell.majors,cell.minors,cell.minis].forEach(l=>l.forEach(s=>{ let idx=sh.indexOf(s.name); if(idx!==-1){s.sihua=m[idx];s.sihuaClass=c[idx];} })); });
+                Object.values(chart).forEach(cell=>{ [cell.majors,cell.minors,cell.minis,cell.minis2].forEach(l=>l.forEach(s=>{ let idx=sh.indexOf(s.name); if(idx!==-1){s.sihua=m[idx];s.sihuaClass=c[idx];} })); });
             }
         };
 
@@ -610,7 +669,8 @@
                     let maj = cell.majors.map(s=>`<div class="flex flex-col items-center mx-0.5 ${['廟','旺'].includes(s.bright)?'text-major-red':'text-major'} leading-none font-major"><span class="writing-vertical">${s.name}</span><div class="flex flex-col items-center mt-1">${s.sihua?`<span class="sihua-mark mark-${{祿:'lu',權:'quan',科:'ke',忌:'ji'}[s.sihua]}">${s.sihua}</span>`:''}<span class="text-xs font-normal ${['廟','旺'].includes(s.bright)?'text-red-600':'text-blue-800'}">${s.bright}</span></div></div>`).join('');
                     let min = cell.minors.map(s=>`<span class="inline-block mr-1 mb-0.5 font-minor ${s.name==='祿存'?'text-red-700':''}">${s.name}${s.sihua?`<span class="sihua-mark mark-${{祿:'lu',權:'quan',科:'ke',忌:'ji'}[s.sihua]} ml-px align-top text-[0.6em]">${s.sihua}</span>`:''}</span>`).join('');
                     let mini = cell.minis.map(s=>`<span class="inline-block mr-1 mb-0.5 font-mini text-gray-500">${s.name}</span>`).join('');
-                    div.innerHTML = `<div class="flex justify-between items-start flex-grow h-3/5 p-1"><div class="flex-1 flex flex-wrap content-start text-minor leading-tight pt-1">${min} ${mini}</div><div class="flex flex-row-reverse items-start gap-1">${maj}</div></div><div class="flex justify-between items-end p-1 h-2/5"><div class="leading-tight font-mini"><div class="text-black">${cell.boshi}</div><div class="text-gray-600">${cell.changsheng}</div></div><div class="flex flex-col items-center"><div class="text-daxian font-num mb-1">${cell.daxian}</div><div class="text-palace">${cell.palace}</div></div><div class="flex flex-col items-end leading-tight text-gan-name"><span>${cell.gan}</span><span>${cell.name}</span></div></div><div class="font-num text-blue-900 border-t border-dashed border-gray-400 text-right px-1">${cell.xiaoxian.slice(0,6).join(' ')}</div>`;
+                    let mini2 = cell.minis2.map(s=>`<span class="inline-block mr-1 mb-0.5 text-[11px] text-purple-600">${s.name}</span>`).join('');
+                    div.innerHTML = `<div class="flex justify-between items-start flex-grow h-[55%] p-1"><div class="flex-1 flex flex-wrap content-start text-minor leading-tight pt-1">${min} ${mini}<div class="w-full border-t border-dotted border-gray-300 mt-1 pt-1">${mini2}</div></div><div class="flex flex-row-reverse items-start gap-1">${maj}</div></div><div class="flex justify-between items-end p-1 h-[30%]"><div class="leading-tight font-mini"><div class="text-black">${cell.boshi}</div><div class="text-gray-600">${cell.changsheng}</div><div class="text-orange-600 text-[10px]">${cell.suiqian}</div><div class="text-green-700 text-[10px]">${cell.jiangqian}</div></div><div class="flex flex-col items-center"><div class="text-daxian font-num mb-1">${cell.daxian}</div><div class="text-palace">${cell.palace}</div></div><div class="flex flex-col items-end leading-tight text-gan-name"><span>${cell.gan}</span><span>${cell.name}</span></div></div><div class="font-num text-blue-900 border-t border-dashed border-gray-400 text-right px-1 h-[15%]">${cell.xiaoxian.slice(0,6).join(' ')}</div>`;
                     c.appendChild(div);
                 });
                 const mid = document.createElement('div'); mid.className = "bg-white z-10 border border-black flex flex-col"; mid.style.gridArea = "2/2/4/4"; mid.ondblclick = (e) => e.stopPropagation();
