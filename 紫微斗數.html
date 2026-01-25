@@ -317,13 +317,21 @@
                             <label class="flex items-center cursor-pointer text-lg font-bold hover:text-blue-700"><input type="radio" name="calType" value="lunar" checked class="w-5 h-5 mr-1">農曆</label>
                             <label class="flex items-center cursor-pointer text-lg font-bold hover:text-blue-700"><input type="radio" name="calType" value="solar" class="w-5 h-5 mr-1">國曆</label>
                         </div>
-                        <label class="flex items-center cursor-pointer text-lg font-bold text-red-700 bg-red-100 px-2 rounded border border-red-200"><input type="checkbox" id="inp-leap" class="w-5 h-5 mr-1" aria-label="是否為閏月">閏月</label>
-                        <select id="inp-leap-mode" class="hidden text-sm border border-gray-400 rounded px-1 py-0.5 bg-white">
-                            <option value="15-before">十五前歸本月</option>
-                            <option value="14-before">十四前歸本月</option>
-                            <option value="this">閏月視為本月</option>
-                            <option value="next">閏月視為下月</option>
-                        </select>
+                        <div class="flex items-center gap-2">
+                            <label class="relative inline-flex items-center cursor-pointer select-none" aria-label="是否為閏月">
+                                <input type="checkbox" id="inp-leap" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-300 rounded-full peer-focus:ring-2 peer-focus:ring-red-300 peer-checked:bg-red-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow after:transition-transform after:duration-200 after:ease-out peer-checked:after:translate-x-5 transition-colors duration-200 ease-out"></div>
+                                <span class="ml-2 text-lg font-bold text-gray-700 peer-checked:text-red-700 transition-colors duration-150">閏月</span>
+                            </label>
+                            <div id="leap-mode-wrapper" class="overflow-hidden transition-all duration-200 ease-out" style="max-width: 0; opacity: 0;">
+                                <select id="inp-leap-mode" class="text-sm border border-red-300 rounded px-2 py-1 bg-red-50 text-red-800 font-medium cursor-pointer focus:ring-2 focus:ring-red-300 focus:outline-none hover:bg-red-100 transition-colors duration-150">
+                                    <option value="15-before">十五前歸本月</option>
+                                    <option value="14-before">十四前歸本月</option>
+                                    <option value="this">閏月視為本月</option>
+                                    <option value="next">閏月視為下月</option>
+                                </select>
+                            </div>
+                        </div>
                     </fieldset>
 
                     <div class="flex flex-row gap-2 flex-grow min-h-0 win-border-out p-2 bg-[#d4d0c8]">
@@ -617,13 +625,15 @@
                 document.querySelectorAll('input').forEach(inp => {
                     inp.addEventListener('input', () => app.autoSave());
                 });
-                // 閏月 checkbox 事件監聽
+                // 閏月 toggle 事件監聯（帶動畫）
                 document.getElementById('inp-leap').addEventListener('change', function() {
-                    const leapModeSelect = document.getElementById('inp-leap-mode');
+                    const wrapper = document.getElementById('leap-mode-wrapper');
                     if (this.checked) {
-                        leapModeSelect.classList.remove('hidden');
+                        wrapper.style.maxWidth = '180px';
+                        wrapper.style.opacity = '1';
                     } else {
-                        leapModeSelect.classList.add('hidden');
+                        wrapper.style.maxWidth = '0';
+                        wrapper.style.opacity = '0';
                     }
                 });
                 document.addEventListener('keydown', (e) => { 
@@ -774,7 +784,8 @@
                 document.querySelector('input[name="calType"][value="lunar"]').checked = true;
                 document.querySelector('input[name="gender"][value="F"]').checked = true;
                 document.getElementById('inp-leap').checked = false;
-                document.getElementById('inp-leap-mode').classList.add('hidden');
+                document.getElementById('leap-mode-wrapper').style.maxWidth = '0';
+                document.getElementById('leap-mode-wrapper').style.opacity = '0';
 
                 this.updateHourInput(0, 0);
                 this.selectField('year');
@@ -822,7 +833,9 @@
                 document.querySelector(`input[name="calType"][value="${d.calType}"]`).checked = true; 
                 document.querySelector(`input[name="gender"][value="${d.gender}"]`).checked = true; 
                 document.getElementById('inp-leap').checked = d.isLeap;
-                document.getElementById('inp-leap-mode').classList.toggle('hidden', !d.isLeap);
+                const leapWrapper = document.getElementById('leap-mode-wrapper');
+                leapWrapper.style.maxWidth = d.isLeap ? '180px' : '0';
+                leapWrapper.style.opacity = d.isLeap ? '1' : '0';
                 let hIdx = (d.hour===23 || d.hour===0) ? 0 : (Math.floor((d.hour+1)/2)); 
                 this.updateHourInput(d.hour, hIdx);
                 this.selectField('year');
