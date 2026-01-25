@@ -318,6 +318,12 @@
                             <label class="flex items-center cursor-pointer text-lg font-bold hover:text-blue-700"><input type="radio" name="calType" value="solar" class="w-5 h-5 mr-1">國曆</label>
                         </div>
                         <label class="flex items-center cursor-pointer text-lg font-bold text-red-700 bg-red-100 px-2 rounded border border-red-200"><input type="checkbox" id="inp-leap" class="w-5 h-5 mr-1" aria-label="是否為閏月">閏月</label>
+                        <select id="inp-leap-mode" class="hidden text-sm border border-gray-400 rounded px-1 py-0.5 bg-white">
+                            <option value="15-before">十五前歸本月</option>
+                            <option value="14-before">十四前歸本月</option>
+                            <option value="this">閏月視為本月</option>
+                            <option value="next">閏月視為下月</option>
+                        </select>
                     </fieldset>
 
                     <div class="flex flex-row gap-2 flex-grow min-h-0 win-border-out p-2 bg-[#d4d0c8]">
@@ -486,7 +492,21 @@
                 let targetSolar = (hour >= 23) ? solar.next(1) : solar;
                 let hourIdx = (hour >= 23) ? 0 : Math.floor((hour + 1) / 2) % 12;
                 let finalLunar = targetSolar.getLunar();
-                let lYear = finalLunar.getYear(), lMonth = Math.abs(finalLunar.getMonth()), lDay = finalLunar.getDay();
+                let lYear = finalLunar.getYear(), lDay = finalLunar.getDay();
+                let rawMonth = finalLunar.getMonth();
+                let isLeapMonth = rawMonth < 0;
+                let absMonth = Math.abs(rawMonth);
+                let lMonth = absMonth;
+                if (isLeapMonth) {
+                    const leapMode = document.getElementById('inp-leap-mode').value;
+                    switch (leapMode) {
+                        case '15-before': lMonth = (lDay <= 15) ? absMonth : absMonth + 1; break;
+                        case '14-before': lMonth = (lDay <= 14) ? absMonth : absMonth + 1; break;
+                        case 'this': lMonth = absMonth; break;
+                        case 'next': lMonth = absMonth + 1; break;
+                    }
+                    if (lMonth > 12) lMonth = 12;
+                }
                 let yearGan = (lYear - 4) % 10, yearZhi = (lYear - 4) % 12;
                 let mingIdx = this.idx(2 + (lMonth - 1) - hourIdx);
                 let shenIdx = this.idx(2 + (lMonth - 1) + hourIdx);
@@ -596,6 +616,15 @@
 
                 document.querySelectorAll('input').forEach(inp => {
                     inp.addEventListener('input', () => app.autoSave());
+                });
+                // 閏月 checkbox 事件監聽
+                document.getElementById('inp-leap').addEventListener('change', function() {
+                    const leapModeSelect = document.getElementById('inp-leap-mode');
+                    if (this.checked) {
+                        leapModeSelect.classList.remove('hidden');
+                    } else {
+                        leapModeSelect.classList.add('hidden');
+                    }
                 });
                 document.addEventListener('keydown', (e) => { 
                     if (e.key === "Escape" && this.currentTab === 'chart') this.returnToInput(); 
@@ -745,7 +774,8 @@
                 document.querySelector('input[name="calType"][value="lunar"]').checked = true;
                 document.querySelector('input[name="gender"][value="F"]').checked = true;
                 document.getElementById('inp-leap').checked = false;
-                
+                document.getElementById('inp-leap-mode').classList.add('hidden');
+
                 this.updateHourInput(0, 0);
                 this.selectField('year');
             },
@@ -792,6 +822,7 @@
                 document.querySelector(`input[name="calType"][value="${d.calType}"]`).checked = true; 
                 document.querySelector(`input[name="gender"][value="${d.gender}"]`).checked = true; 
                 document.getElementById('inp-leap').checked = d.isLeap;
+                document.getElementById('inp-leap-mode').classList.toggle('hidden', !d.isLeap);
                 let hIdx = (d.hour===23 || d.hour===0) ? 0 : (Math.floor((d.hour+1)/2)); 
                 this.updateHourInput(d.hour, hIdx);
                 this.selectField('year');
