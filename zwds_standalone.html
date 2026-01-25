@@ -87,15 +87,6 @@
                     <option value="F">女</option>
                 </select>
             </div>
-            <div id="leap-section" class="hidden flex items-center gap-2">
-                <span class="text-sm font-bold text-red-600">此日期為閏月</span>
-                <select id="inp-leap-mode" class="border rounded p-2 text-sm">
-                    <option value="15-before">十五前歸本月</option>
-                    <option value="14-before">十四前歸本月</option>
-                    <option value="this">閏月視為本月</option>
-                    <option value="next">閏月視為下月</option>
-                </select>
-            </div>
             <button onclick="app.run()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition">
                 排盤
             </button>
@@ -175,30 +166,8 @@
 
                 const lunar = targetSolar.getLunar();
                 const lYear = lunar.getYear();
-                const rawMonth = lunar.getMonth();
-                const isLeap = rawMonth < 0;
-                const absMonth = Math.abs(rawMonth);
+                const lMonth = Math.abs(lunar.getMonth()); // 閏月視為本月
                 const lDay = lunar.getDay();
-
-                let lMonth = absMonth;
-                if (isLeap) {
-                    const leapMode = document.getElementById('inp-leap-mode').value;
-                    switch (leapMode) {
-                        case '15-before':
-                            lMonth = (lDay <= 15) ? absMonth : absMonth + 1;
-                            break;
-                        case '14-before':
-                            lMonth = (lDay <= 14) ? absMonth : absMonth + 1;
-                            break;
-                        case 'this':
-                            lMonth = absMonth;
-                            break;
-                        case 'next':
-                            lMonth = absMonth + 1;
-                            break;
-                    }
-                    if (lMonth > 12) lMonth = 12;
-                }
 
                 // 天干地支 Index
                 const yearGan = (lYear - 4) % 10;
@@ -421,25 +390,6 @@
                 }
                 // 預設時間
                 document.getElementById('inp-date').valueAsDate = new Date(1993, 0, 1); // 1993-01-01
-
-                // 日期變更時自動偵測閏月
-                document.getElementById('inp-date').addEventListener('change', function() {
-                    const dateVal = this.value;
-                    const leapSection = document.getElementById('leap-section');
-                    if (!dateVal) {
-                        leapSection.classList.add('hidden');
-                        return;
-                    }
-                    const [year, month, day] = dateVal.split('-').map(Number);
-                    const solar = Solar.fromYmd(year, month, day);
-                    const lunar = solar.getLunar();
-                    const isLeap = lunar.getMonth() < 0;
-                    if (isLeap) {
-                        leapSection.classList.remove('hidden');
-                    } else {
-                        leapSection.classList.add('hidden');
-                    }
-                });
             },
 
             run: function() {
